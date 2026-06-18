@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CRPG-Demo 开发日志">
+  <title>CRPG-Demo 开发日志</title>
+  <style>
+    :root {
+      --ink: #171918;
+      --paper: #f3f2ed;
+      --muted: #656b67;
+      --line: #c8cbc5;
+      --night: #1d2220;
+      --red: #9a3d2f;
+      --green: #31594f;
+      --white: #f8f7f2;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      width: 100%;
+      color: var(--white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    nav {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a { font-size: 14px; text-decoration: none; }
+
+    .hero {
+      position: relative;
+      min-height: 720px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      color: var(--white);
+      background: url("https://raw.githubusercontent.com/urgeoisie/CRPG-Demo/main/Assets/Art/ImportedPrologue/ChatGPT%20Image%20Jun%2012%2C%202026%2C%2006_14_10%20PM.png") center / cover no-repeat;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 45% 0 0;
+      background: rgba(13, 16, 15, 0.78);
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      padding: 170px 0 72px;
+    }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: 15px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin-bottom: 18px;
+      font-size: 76px;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0;
+      font-size: 18px;
+    }
+
+    section { padding: 80px 0; }
+
+    .project {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(250px, 0.7fr);
+      gap: 72px;
+      align-items: start;
+    }
+
+    h2 {
+      margin-bottom: 22px;
+      font-size: 40px;
+      line-height: 1.2;
+    }
+
+    .project-copy p {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .status {
+      border-top: 3px solid var(--red);
+      padding-top: 14px;
+    }
+
+    .status dl { margin: 0; }
+    .status div {
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .status dt { color: var(--muted); }
+    .status dd { margin: 0; text-align: right; }
+
+    .logs {
+      color: var(--white);
+      background: var(--night);
+    }
+
+    .logs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #59605c;
+    }
+
+    .logs-head h2 { margin-bottom: 0; }
+    .logs-head p { margin: 0; color: #bdc2bf; }
+
+    article {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      gap: 46px;
+      padding: 46px 0;
+      border-bottom: 1px solid #59605c;
+    }
+
+    time {
+      color: #bdc2bf;
+      font-variant-numeric: tabular-nums;
+    }
+
+    article h3 {
+      margin-bottom: 12px;
+      font-size: 28px;
+    }
+
+    article p {
+      max-width: 720px;
+      margin: 0 0 12px;
+      color: #dce0dd;
+    }
+
+    article ul {
+      max-width: 760px;
+      margin: 0;
+      padding-left: 20px;
+      color: #dce0dd;
+    }
+
+    article li + li { margin-top: 6px; }
+
+    .repo-band {
+      color: var(--white);
+      background: var(--green);
+    }
+
+    .repo-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .repo-content h2 { margin-bottom: 8px; }
+    .repo-content p { margin: 0; color: #d9e2de; }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      color: var(--white);
+      background: var(--red);
+      border: 1px solid #bc6b5e;
+      border-radius: 4px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    footer {
+      padding: 28px 0;
+      color: #bfc4c1;
+      background: #101311;
+      font-size: 14px;
+    }
+
+    footer .shell {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 1080px); }
+      .nav-links a:first-child { display: none; }
+      .hero { min-height: 620px; }
+      .hero::after { inset: 35% 0 0; }
+      .hero-copy { padding-bottom: 48px; }
+      h1 { font-size: 48px; }
+      section { padding: 58px 0; }
+      .project { grid-template-columns: 1fr; gap: 38px; }
+      .project-copy p { font-size: 18px; }
+      .logs-head { display: block; }
+      .logs-head p { margin-top: 8px; }
+      article { grid-template-columns: 1fr; gap: 10px; padding: 36px 0; }
+      .repo-content { display: block; }
+      .button { margin-top: 24px; }
+      footer .shell { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="shell" aria-label="主导航">
+      <a class="brand" href="#top">CRPG-Demo</a>
+      <div class="nav-links">
+        <a href="#project">项目</a>
+        <a href="#logs">开发日志</a>
+        <a href="https://github.com/urgeoisie/CRPG-Demo">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-copy">
+        <span class="eyebrow">Independent game development journal</span>
+        <h1>CRPG-Demo<br>开发日志</h1>
+        <p>一个关于梦境、记忆与调查的 2D 叙事游戏。</p>
+      </div>
+    </section>
+
+    <section id="project">
+      <div class="shell project">
+        <div class="project-copy">
+          <span class="eyebrow">关于项目</span>
+          <h2>把不可靠的记忆，变成可以调查的房间</h2>
+          <p>玩家在白天追踪证据，在夜晚进入梦境长廊。每一扇门通往一段被改变的记忆，而场景中的物件既是线索，也是叙述者。</p>
+        </div>
+        <aside class="status" aria-label="项目状态">
+          <dl>
+            <div><dt>引擎</dt><dd>Unity 6</dd></div>
+            <div><dt>类型</dt><dd>2D 叙事调查</dd></div>
+            <div><dt>阶段</dt><dd>可玩原型</dd></div>
+            <div><dt>平台</dt><dd>PC / WebGL</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="logs" id="logs">
+      <div class="shell">
+        <div class="logs-head">
+          <div>
+            <span class="eyebrow">Development notes</span>
+            <h2>开发日志</h2>
+          </div>
+          <p>记录设计与实现进度</p>
+        </div>
+
+        <article>
+          <time datetime="2026-06-16">2026.06.16-17</time>
+          <div>
+            <h3>手动调整可交互热点</h3>
+            <p>连续两天逐一检查各个房间中的可交互区域，手动调整热点的位置和大小，使点击范围贴合背景里真实存在的物品。</p>
+            <ul>
+              <li>重新校准床、门、文件、茶壶、拆信刀和证据物品的交互范围。</li>
+              <li>删除漂浮在空白处、对应物品已经移除或位置明显错误的热点。</li>
+              <li>保持热点默认透明，并确认鼠标悬停和 Tab 高亮能够正常显示。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article>
+          <time datetime="2026-06-15">2026.06.15</time>
+          <div>
+            <h3>优化剧情流程</h3>
+            <p>重新对照 Twine 流程图和剧情大纲，整理白天调查、夜间回家与梦境之间的连接，减少没有叙事理由的重复转场。</p>
+            <ul>
+              <li>夜间流程统一为“结束调查 → 返回卧室 → 上床 → 梦境长廊 → 当夜梦境”。</li>
+              <li>白天调查场景改为通过警局办公室进行中转。</li>
+              <li>调整场景完成条件，避免玩家只查看一个文件就被直接送入下一场景。</li>
+              <li>补充房间入口叙事、下一步提示和离开场景确认。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article>
+          <time datetime="2026-06-13">2026.06.13</time>
+          <div>
+            <h3>建立透明热点与高亮机制</h3>
+            <p>将开发阶段可见的交互框改为透明热点，正常游玩时不再遮挡背景。玩家可以通过鼠标悬停获得反馈，也可以按下 Tab 查看当前房间中的全部可调查物品。</p>
+            <ul>
+              <li>加入 F 键离开当前场景的确认流程。</li>
+              <li>卧室保留特殊规则，必须与床交互并确认睡觉才能进入梦境。</li>
+              <li>清理部分遗留空气墙和已经失效的交互对象。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article>
+          <time datetime="2026-06-12">2026.06.12</time>
+          <div>
+            <h3>确定视觉语言</h3>
+            <p>开始将简单占位场景替换为高精度像素化背景，并统一房间、人物和物品之间的比例。现实空间强调清楚、可读和符合生活逻辑，梦境则保留更强烈的孤独与不安感。</p>
+            <ul>
+              <li>重新布置医院、警局、卧室、心理咨询室和案发客厅。</li>
+              <li>以黑墙和白塔作为梦境转场与结局的重要视觉意象。</li>
+              <li>重绘难以辨认的床、家具和人物，并减少背景中的无意义斑点。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="repo-band">
+      <div class="shell repo-content">
+        <div>
+          <span class="eyebrow">Repository</span>
+          <h2>CRPG-Demo</h2>
+          <p>查看项目代码与版本更新。</p>
+        </div>
+        <a class="button" href="https://github.com/urgeoisie/CRPG-Demo">查看游戏仓库</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <span>CRPG-Demo Development Journal</span>
+      <span>June 2026</span>
+    </div>
+  </footer>
+</body>
+</html>
